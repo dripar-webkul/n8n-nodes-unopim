@@ -2,7 +2,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { normaliseBaseUrl } from '../dist/credentials/UnoPimApi.credentials.js';
+import {
+	API_NOT_FOUND,
+	CONNECTION_TEST_PATH,
+	normaliseBaseUrl,
+	UnoPimApi,
+} from '../dist/credentials/UnoPimApi.credentials.js';
 
 describe('normaliseBaseUrl', () => {
 	it('keeps a clean url unchanged', () => {
@@ -83,5 +88,25 @@ describe('normaliseBaseUrl', () => {
 
 	it('rejects an empty value', () => {
 		assert.throws(() => normaliseBaseUrl(''), /must start with/);
+	});
+});
+
+describe('connection test', () => {
+	const { request, rules } = new UnoPimApi().test;
+
+	it('calls a core UnoPim endpoint, so it passes without the n8n connector package', () => {
+		assert.equal(request.url, CONNECTION_TEST_PATH);
+		assert.doesNotMatch(String(request.url), /\/n8n\//);
+	});
+
+	it('asks for a single row to keep the check light', () => {
+		assert.deepEqual(request.qs, { limit: 1 });
+	});
+
+	it('explains a 404 as a wrong URL, not a missing extension', () => {
+		const notFound = rules?.find((rule) => rule.type === 'responseCode' && rule.properties.value === 404);
+
+		assert.equal(notFound?.properties.message, API_NOT_FOUND);
+		assert.doesNotMatch(API_NOT_FOUND, /extension|integration|install/i);
 	});
 });

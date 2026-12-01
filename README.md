@@ -34,6 +34,9 @@ UnoPim authenticates with Passport's password grant.
    API Password.
 3. In n8n, create a **UnoPim API** credential and paste them, along with your
    UnoPim URL.
+4. Save. n8n tests the connection by signing in and reading one locale, so the
+   test passes on any UnoPim install. The UnoPim side of the connector is only
+   needed for the trigger node.
 
 > The **Username** is the value UnoPim generated, in the form
 > `integration+<id>@api.local`. It is not your own admin login. An admin login
@@ -58,6 +61,9 @@ The UnoPim node covers eleven resources. Every resource supports **Get Many**,
 | Locale | `/locales` |
 | Channel | `/channels` |
 | Currency | `/currencies` |
+
+**Product** returns simple products only. Configurable products are listed under
+**Configurable Product**.
 
 **Get Many** takes a **Return All** toggle. UnoPim caps a page at 100 rows, so
 returning everything walks the pages for you — using keyset pagination, which

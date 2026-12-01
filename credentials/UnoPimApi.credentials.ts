@@ -7,10 +7,11 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
-import {
-	INTEGRATION_NOT_INSTALLED,
-	INTEGRATION_NOT_INSTALLED_HINT,
-} from '../nodes/UnoPim/transport';
+export const CONNECTION_TEST_PATH = '/api/v1/rest/locales';
+
+export const API_NOT_FOUND =
+	'UnoPim answered the sign-in, but its REST API was not found at this address. Check that the ' +
+	'UnoPim URL is the application root, for example https://demo.unopim.com, with no extra path.';
 
 const REJECTED =
 	'Those credentials were rejected. Copy all four values from the same row under ' +
@@ -136,14 +137,15 @@ export class UnoPimApi implements ICredentialType {
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: '={{$credentials.baseUrl.replace(/\\/+$/, "")}}',
-			url: '/api/v1/rest/n8n/me',
+			url: CONNECTION_TEST_PATH,
+			qs: { limit: 1 },
 		},
 		rules: [
 			{
 				type: 'responseCode',
 				properties: {
 					value: 404,
-					message: `${INTEGRATION_NOT_INSTALLED} ${INTEGRATION_NOT_INSTALLED_HINT}`,
+					message: API_NOT_FOUND,
 				},
 			},
 		],
